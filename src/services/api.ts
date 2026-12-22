@@ -1,9 +1,10 @@
+import { clearSession, currentToken } from "./session";
 import axios from "axios";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
 
 const getAuthHeaders = () => {
-  const token = localStorage.getItem("token");
+  const token = currentToken();
   return token ? { Authorization: `Bearer ${token}` } : {};
 };
 
@@ -11,19 +12,21 @@ const api = axios.create({ baseURL: API_URL });
 
 // Auto-attach auth token to every request
 api.interceptors.request.use((config) => {
-  const token = localStorage.getItem("token");
+  const token = currentToken();
   if (token) config.headers.Authorization = `Bearer ${token}`;
   return config;
 });
 
-// Auto-redirect on 401/403
+// Only end the current session if its own credentials were rejected.
 api.interceptors.response.use(
   (res) => res,
   (err) => {
-    if (err.response?.status === 401 || err.response?.status === 403) {
-      localStorage.removeItem("token");
-      localStorage.removeItem("user");
-      window.location.href = "/login";
+    const token = currentToken();
+    if (err.response?.status === 401 && token &&
+        err.config?.headers?.Authorization === `Bearer ${token}` &&
+        !["/auth/login", "/auth/guest", "/auth/change-password"].includes(err.config.url)) {
+      clearSession();
+      window.location.replace("/login");
     }
     return Promise.reject(err);
   }

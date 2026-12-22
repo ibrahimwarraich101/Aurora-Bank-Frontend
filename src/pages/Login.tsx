@@ -30,7 +30,7 @@ export default function Login() {
     try {
       const recaptchaToken = await getRecaptchaToken("login");
       const response = await login(email, password, recaptchaToken);
-      authLogin(response.token, response.user);
+      authLogin(response.token, response.user, rememberMe);
       if (response.user.role === "admin") navigate("/admin");
       else if (response.user.role === "guest") navigate("/guest");
       else navigate("/");
@@ -47,7 +47,7 @@ export default function Login() {
       authLogin(response.data.token, response.data.user);
       if (response.data.user.role === "admin") navigate("/admin");
       else navigate("/");
-    } catch { setError("Failed to initialize guest session. Please try again."); }
+    } catch { setError("The guest service is unavailable. Try the sample account demo below."); }
     finally { setLoading(false); }
   };
 
@@ -214,7 +214,7 @@ export default function Login() {
                       onChange={e => setRememberMe(e.target.checked)}
                       className="w-4 h-4 rounded border-indigo-500/40 bg-transparent accent-indigo-500"
                     />
-                    <span className="text-sm text-indigo-300/60 group-hover:text-indigo-300 transition-colors">Remember for 30 days</span>
+                    <span className="text-sm text-indigo-300/60 group-hover:text-indigo-300 transition-colors">Remember on this device for up to 8 hours</span>
                   </label>
                   <button type="button" onClick={() => { setView("forgotPassword"); setError(null); setSuccessMsg(null); }} className="text-sm font-bold text-indigo-400 hover:text-indigo-300 transition-colors">
                     Forgot Password?
@@ -258,6 +258,7 @@ export default function Login() {
                 <Sparkles size={16} className="text-indigo-400" />
                 Try Guest Mode — No account needed
               </button>
+              <button onClick={() => navigate("/demo")} className="w-full mt-4 text-sm text-indigo-200 underline">Open sample account demo</button>
             </div>
           )}
 
@@ -272,6 +273,7 @@ export default function Login() {
               <div className="mb-8">
                 <h2 className="text-3xl font-extrabold text-white mb-2" style={{ letterSpacing: '-0.5px' }}>Choose Your Role</h2>
                 <p className="text-indigo-300/60">Select a persona to explore with an isolated dummy database.</p>
+                <button onClick={() => navigate("/demo")} className="mt-4 text-indigo-200 underline">Open sample account demo</button>
               </div>
 
               {error && (

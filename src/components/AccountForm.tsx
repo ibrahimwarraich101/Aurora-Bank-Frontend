@@ -9,7 +9,7 @@ const AccountForm: React.FC = () => {
   const [balance, setBalance] = useState<string>("");
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [showSuccess, setShowSuccess] = useState<boolean>(false);
-  const [createdAccountNo, setCreatedAccountNo] = useState<number | null>(null);
+  const [createdAccountNo, setCreatedAccountNo] = useState<string | null>(null);
   const [errors, setErrors] = useState<{ customerID?: string; balance?: string }>({});
 
   const validateForm = () => {
@@ -17,8 +17,8 @@ const AccountForm: React.FC = () => {
     
     if (!customerID.trim()) {
       newErrors.customerID = "Customer ID is required";
-    } else if (isNaN(Number(customerID)) || Number(customerID) <= 0) {
-      newErrors.customerID = "Customer ID must be a positive number";
+    } else if (!/^[a-f0-9]{24}$/i.test(customerID)) {
+      newErrors.customerID = "Enter the 24-character ID from the customer list";
     }
     
     if (!balance.trim()) {
@@ -136,7 +136,7 @@ const AccountForm: React.FC = () => {
                   </div>
                   <input
                     id="customerID"
-                    type="number"
+                    type="text"
                     placeholder="Enter customer ID"
                     value={customerID}
                     onChange={e => handleFieldChange('customerID', e.target.value)}

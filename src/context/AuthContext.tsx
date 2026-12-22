@@ -1,4 +1,6 @@
-import React, { createContext, useContext, useState, useEffect } from "react";
+import React, { createContext, useContext, useState } from "react";
+
+import { clearSession } from "../services/session";
 
 interface User {
   id: number;
@@ -11,7 +13,7 @@ interface User {
 interface AuthContextType {
   user: User | null;
   token: string | null;
-  login: (token: string, user: User) => void;
+  login: (token: string, user: User, remember?: boolean) => void;
   logout: () => void;
   isAdmin: () => boolean;
   isEmployee: () => boolean;
@@ -21,44 +23,37 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | null>(null);
 
-export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [user, setUser] = useState<User | null>(null);
-  const [token, setToken] = useState<string | null>(null);
-
-  useEffect(() => {
-    const storedToken = localStorage.getItem("token");
-    const storedUser = localStorage.getItem("user");
-    if (storedToken && storedUser) {
-      try {
-        const parsed = JSON.parse(storedUser);
-        // Validate the stored user has all required fields (older sessions won't have role)
-        if (parsed && parsed.id && parsed.role && (["admin", "employee", "guest"].includes(parsed.role))) {
-          setToken(storedToken);
-          setUser(parsed);
-        } else {
-          // Stale/invalid session — clear it so user is sent to login
-          localStorage.removeItem("token");
-          localStorage.removeItem("user");
-        }
-      } catch {
-        localStorage.removeItem("token");
-        localStorage.removeItem("user");
-      }
+function restoreSession(): { token: string; user: User } | null {
+  const storage = sessionStorage.getItem("token") ? sessionStorage : localStorage;
+  const token = storage.getItem("token");
+  if (!token) return null;
+  try {
+    const user = JSON.parse(storage.getItem("user") || "null");
+    if (user?.id && ["admin", "employee", "guest"].includes(user.role)) {
+      return { token, user };
     }
-  }, []);
+  } catch {
+    // Corrupt session data should lead to sign-in.
+  }
+  return null;
+}
 
-  const login = (newToken: string, newUser: User) => {
-    setToken(newToken);
-    setUser(newUser);
-    localStorage.setItem("token", newToken);
-    localStorage.setItem("user", JSON.stringify(newUser));
+export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const [session, setSession] = useState(restoreSession);
+  const user = session?.user ?? null;
+  const token = session?.token ?? null;
+
+  const login = (newToken: string, newUser: User, remember = localStorage.getItem("token") === newToken) => {
+    clearSession();
+    const storage = remember && !newUser.isGuest ? localStorage : sessionStorage;
+    storage.setItem("token", newToken);
+    storage.setItem("user", JSON.stringify(newUser));
+    setSession({ token: newToken, user: newUser });
   };
 
   const logout = () => {
-    setToken(null);
-    setUser(null);
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
+    clearSession();
+    setSession(null);
   };
 
   const isAdmin = () => user?.role === "admin";

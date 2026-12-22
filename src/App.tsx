@@ -1,3 +1,4 @@
+import Demo from "./pages/Demo";
 import { BrowserRouter as Router, Routes, Route, Navigate, Outlet } from "react-router-dom";
 import { useAuth } from "./context/AuthContext";
 import { useState } from "react";
@@ -255,6 +256,7 @@ function App() {
     <Router>
       <Routes>
         <Route path="/login" element={<Login />} />
+        <Route path="/demo" element={<Demo />} />
 
         {/* Employee routes */}
         <Route element={<RequireAuth allowedRoles={["employee"]} />}>

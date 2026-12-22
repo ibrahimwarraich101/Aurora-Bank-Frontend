@@ -13,7 +13,7 @@ const api = axios.create({ baseURL: API_URL });
 // Auto-attach auth token to every request
 api.interceptors.request.use((config) => {
   const token = currentToken();
-  if (token) config.headers.Authorization = `Bearer ${token}`;
+  if (token && !["/auth/login", "/auth/guest", "/auth/forgot-password", "/auth/reset-password"].includes(config.url || "")) config.headers.Authorization = `Bearer ${token}`;
   return config;
 });
 

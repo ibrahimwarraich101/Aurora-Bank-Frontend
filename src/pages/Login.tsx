@@ -47,7 +47,7 @@ export default function Login() {
       authLogin(response.data.token, response.data.user);
       if (response.data.user.role === "admin") navigate("/admin");
       else navigate("/");
-    } catch { setError("The guest service is unavailable. Try the sample account demo below."); }
+    } catch { setError("The guest service is unavailable. Open the sample account demo to try a transfer."); }
     finally { setLoading(false); }
   };
 
@@ -58,7 +58,7 @@ export default function Login() {
     try {
       const recaptchaToken = await getRecaptchaToken("forgot_password");
       await forgotPassword(resetEmail, recaptchaToken);
-      setSuccessMsg("A password reset link has been sent to your email");
+      setSuccessMsg("If this email belongs to an active account, check your inbox for a reset link.");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to process request");
     } finally { setLoading(false); }

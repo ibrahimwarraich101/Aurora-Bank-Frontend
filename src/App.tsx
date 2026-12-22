@@ -1,3 +1,4 @@
+import ResetPassword from "./pages/ResetPassword";
 import Demo from "./pages/Demo";
 import { BrowserRouter as Router, Routes, Route, Navigate, Outlet } from "react-router-dom";
 import { useAuth } from "./context/AuthContext";
@@ -257,6 +258,7 @@ function App() {
       <Routes>
         <Route path="/login" element={<Login />} />
         <Route path="/demo" element={<Demo />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
 
         {/* Employee routes */}
         <Route element={<RequireAuth allowedRoles={["employee"]} />}>

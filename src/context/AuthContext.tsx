@@ -6,7 +6,7 @@ interface User {
   id: number;
   name: string;
   email: string;
-  role: "admin" | "employee" | "guest";
+  role: "admin" | "employee" | "guest" | "practice";
   isGuest?: boolean;
 }
 
@@ -29,7 +29,7 @@ function restoreSession(): { token: string; user: User } | null {
   if (!token) return null;
   try {
     const user = JSON.parse(storage.getItem("user") || "null");
-    if (user?.id && ["admin", "employee", "guest"].includes(user.role)) {
+    if (user?.id && ["admin", "employee", "guest", "practice"].includes(user.role)) {
       return { token, user };
     }
   } catch {

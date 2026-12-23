@@ -49,7 +49,7 @@ const Layout = ({ children }: LayoutProps) => {
         {/* Logo Header */}
         <div className="p-6 border-b border-gray-200">
           <button
-            onClick={() => navigate("/")}
+            onClick={() => navigate("/dashboard")}
             className="flex items-center gap-3 hover:opacity-80 transition-opacity w-full"
           >
             <div className="bg-gradient-to-br from-blue-500 via-purple-600 to-pink-600 p-2.5 rounded-xl shadow-lg flex-shrink-0">

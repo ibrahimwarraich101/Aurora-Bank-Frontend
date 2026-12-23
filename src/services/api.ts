@@ -13,7 +13,7 @@ const api = axios.create({ baseURL: API_URL });
 // Auto-attach auth token to every request
 api.interceptors.request.use((config) => {
   const token = currentToken();
-  if (token && !["/auth/login", "/auth/guest", "/auth/forgot-password", "/auth/reset-password"].includes(config.url || "")) config.headers.Authorization = `Bearer ${token}`;
+  if (token && !["/auth/login", "/auth/register", "/auth/guest", "/auth/forgot-password", "/auth/reset-password"].includes(config.url || "")) config.headers.Authorization = `Bearer ${token}`;
   return config;
 });
 
@@ -24,7 +24,7 @@ api.interceptors.response.use(
     const token = currentToken();
     if (err.response?.status === 401 && token &&
         err.config?.headers?.Authorization === `Bearer ${token}` &&
-        !["/auth/login", "/auth/guest", "/auth/change-password"].includes(err.config.url)) {
+        !["/auth/login", "/auth/register", "/auth/guest", "/auth/change-password"].includes(err.config.url)) {
       clearSession();
       window.location.replace("/login");
     }

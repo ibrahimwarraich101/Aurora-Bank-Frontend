@@ -59,7 +59,7 @@ const CustomerForm: React.FC = () => {
       
       setTimeout(() => {
         setShowSuccess(false);
-        navigate("/");
+        navigate("/dashboard");
       }, 2000);
     } catch (error) {
       console.error("Error:", error);

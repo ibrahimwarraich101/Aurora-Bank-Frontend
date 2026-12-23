@@ -1,3 +1,4 @@
+import Landing from "./pages/Home";
 import ResetPassword from "./pages/ResetPassword";
 import Demo from "./pages/Demo";
 import { BrowserRouter as Router, Routes, Route, Navigate, Outlet } from "react-router-dom";
@@ -51,7 +52,7 @@ const ADMIN_MENU = [
 ];
 
 const EMPLOYEE_MENU = [
-  { path: "/", label: "Dashboard", icon: Home },
+  { path: "/dashboard", label: "Dashboard", icon: Home },
   { path: "/customer", label: "Customer Form", icon: User },
   { path: "/account", label: "Account Form", icon: CreditCard },
   { path: "/transaction", label: "Transaction Form", icon: ArrowRightLeft },
@@ -83,7 +84,7 @@ const Sidebar = ({ open, onClose }: { open: boolean; onClose: () => void }) => {
   };
 
   const isActive = (path: string) => {
-    if (path === "/admin" || path === "/" || path === "/guest") {
+    if (path === "/admin" || path === "/dashboard" || path === "/guest") {
       return location.pathname === path;
     }
     return location.pathname === path || location.pathname.startsWith(path + "/");
@@ -220,10 +221,11 @@ const Layout = () => {
 const RequireAuth = ({ allowedRoles }: { allowedRoles: ("admin" | "employee" | "guest")[] }) => {
   const { user, token } = useAuth();
   if (!token || !user) return <Navigate to="/login" replace />;
+  if (user.role === "practice") return <Navigate to="/practice" replace />;
   if (!allowedRoles.includes(user.role)) {
     if (user.role === "admin") return <Navigate to="/admin" replace />;
     if (user.role === "guest") return <Navigate to="/guest" replace />;
-    return <Navigate to="/" replace />;
+    return <Navigate to="/dashboard" replace />;
   }
   return <Layout />;
 };
@@ -253,16 +255,22 @@ const EmployeeSettingsPage = () => (
 
 // ─── App ──────────────────────────────────────────────────────────────────────
 function App() {
+  const { user } = useAuth();
   return (
     <Router>
       <Routes>
-        <Route path="/login" element={<Login />} />
+        <Route path="/" element={<Landing />} />
+        <Route path="/login" element={<Login key="login" />} />
+        <Route path="/signup" element={<Login key="signup" mode="signup" />} />
+        <Route path="/guest-mode" element={<Login key="guest" mode="guest" />} />
+        <Route path="/forgot-password" element={<Login key="forgot" mode="forgot" />} />
+        <Route path="/practice" element={user?.role === "practice" ? <Demo key={user.id} saved /> : <Navigate to="/login" replace />} />
         <Route path="/demo" element={<Demo />} />
         <Route path="/reset-password" element={<ResetPassword />} />
 
         {/* Employee routes */}
         <Route element={<RequireAuth allowedRoles={["employee"]} />}>
-          <Route path="/" element={<Dashboard />} />
+          <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/customer" element={<CustomerForm />} />
           <Route path="/account" element={<AccountForm />} />
           <Route path="/transaction" element={<TransactionForm />} />

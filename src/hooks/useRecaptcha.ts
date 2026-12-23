@@ -6,31 +6,29 @@
  */
 
 import { useGoogleReCaptcha } from "react-google-recaptcha-v3";
-import { useCallback } from "react";
+import { useCallback, useEffect, useRef } from "react";
 
 /**
  * Returns a stable `executeRecaptcha` function.
  * Call it with an action name before submitting any form.
  *
- * @example
- *   const getToken = useRecaptcha();
- *   const token = await getToken("login");
- *   // send token to backend as `recaptchaToken`
  */
 export function useRecaptcha() {
   const { executeRecaptcha } = useGoogleReCaptcha();
+  const execute = useRef(executeRecaptcha);
+  useEffect(() => {
+    execute.current = executeRecaptcha;
+    return () => { execute.current = undefined; };
+  }, [executeRecaptcha]);
 
-  const getToken = useCallback(
-    async (action: string): Promise<string> => {
-      if (!executeRecaptcha) {
-        console.warn("[reCAPTCHA] executeRecaptcha not available yet.");
-        return "";
-      }
-      const token = await executeRecaptcha(action);
-      return token;
-    },
-    [executeRecaptcha]
-  );
-
-  return getToken;
+  // A fast click can arrive before the provider finishes loading Google's script.
+  return useCallback(async (action: string): Promise<string> => {
+    const deadline = Date.now() + 10000;
+    while (!execute.current && Date.now() < deadline) {
+      await new Promise(resolve => window.setTimeout(resolve, 100));
+    }
+    const token = await execute.current?.(action);
+    if (!token) throw new Error("Verification could not load. Check your connection and try again.");
+    return token;
+  }, []);
 }

@@ -47,7 +47,11 @@ export default function Login() {
       authLogin(response.data.token, response.data.user);
       if (response.data.user.role === "admin") navigate("/admin");
       else navigate("/");
-    } catch { setError("The guest service is unavailable. Open the sample account demo to try a transfer."); }
+    } catch (err) {
+      setError(err instanceof Error && err.message.startsWith("Verification")
+        ? err.message
+        : "Guest sign-in failed. Please try again or open the sample account demo.");
+    }
     finally { setLoading(false); }
   };
 
